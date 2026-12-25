@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="TrailPhish is a browser-local email security investigation workbench."><title>TrailPhish | Email Investigation</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<aside class="sidebar">
+ <div class="brand"><div class="mark"><svg viewBox="0 0 30 32" fill="none" aria-hidden="true"><path d="M15 2 27 7v10c0 6-5 10-12 13C8 27 3 23 3 17V7L15 2Z" stroke="currentColor" stroke-width="2"/><path d="M8 12h14v10H8zM8 12l7 6 7-6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div><strong>TrailPhish</strong><small>EMAIL SECURITY</small></div></div>
+ <nav aria-label="Main navigation"><span class="nav-label">WORKSPACE</span><button class="nav active" data-page="workbench"><span class="navicon">⌘</span>Investigation</button><button class="nav" data-page="guide"><span class="navicon">◎</span>Analyst guide</button></nav>
+ <div class="side-bottom"><div class="privacy"><span class="pulse"></span><div><strong>Local analysis</strong><p>No email data is sent to a server.</p></div></div><div class="byline">TrailPhish <span>v1.0</span></div></div>
+</aside>
+<main>
+ <header class="topbar"><div>Workspace <span>/</span> <strong id="crumb">Investigation</strong></div><button class="ghost small" id="newCase">＋ New investigation</button></header>
+ <section id="workbench" class="page">
+  <div class="headline"><div><div class="eyebrow"><span class="pulse"></span> EMAIL THREAT ANALYSIS</div><h1>Investigate an email.</h1><p>Examine message authenticity, suspicious links and attachment indicators in one place.</p></div></div>
+  <div class="ingest panel">
+   <div class="panelhead"><div><h2>Message source</h2><p>Upload an .eml file or paste the original message and internet headers.</p></div><button class="ghost small" id="toggleSample">Load example</button></div>
+   <div class="source-tabs"><button class="source active" data-source="paste">Paste message</button><button class="source" data-source="file">Upload .eml</button></div>
+   <div id="pastePane"><label for="raw">Original email</label><textarea id="raw" spellcheck="false" placeholder="From: sender@example.com&#10;To: recipient@example.com&#10;Subject: ...&#10;Authentication-Results: ...&#10;&#10;Message body"></textarea></div>
+   <div id="filePane" hidden><label class="drop" id="drop"><input id="file" type="file" accept=".eml,.txt,message/rfc822,text/plain"><span class="uploadicon">⇧</span><strong>Choose an email file or drag it here</strong><span>.eml or .txt · up to 12 MB</span></label><div id="fileName"></div></div>
+   <div class="ingest-foot"><span class="footnote">Processed in your browser. Links and attachments are never opened.</span><button id="analyze" class="primary">Analyze email <span aria-hidden="true">⌕</span></button></div><div id="error" role="alert" hidden></div>
+  </div>
+  <section id="results" hidden>
+   <div class="result-title"><div><div class="eyebrow">ANALYSIS RESULTS</div><h2 id="subject">Email investigation</h2><p id="resultMeta"></p></div><div class="actions"><button class="ghost small" id="copy">Copy summary</button><button class="ghost small" id="export">Export JSON</button></div></div>
+   <div class="metrics" id="metrics"></div>
+   <div class="notice"><strong>Interpretation:</strong> This is a heuristic triage result, not a malware scan or independent SPF, DKIM or DMARC validation.</div>
+   <div class="panel findings-panel"><div class="analysis-tabs" id="analysisTabs"><button data-tab="overview" class="active">Overview</button><button data-tab="headers">Headers</button><button data-tab="urls">URLs <span id="urlCount"></span></button><button data-tab="attachments">Attachments <span id="attachCount"></span></button><button data-tab="rawView">Raw source</button></div><div id="detail"></div></div>
+  </section>
+  <div id="empty" class="empty"><div class="empty-icon">⌕</div><h3>Ready for investigation</h3><p>Analyze an email to generate an evidence-based report.</p><div class="empty-tags"><span>Authentication</span><span>Header review</span><span>URL indicators</span><span>Attachment metadata</span></div></div>
+ </section>
+ <section id="guide" class="page" hidden><div class="headline"><div><div class="eyebrow">REFERENCE</div><h1>Analyst guide</h1><p>Understand the indicators and their limitations.</p></div></div><div class="guide-grid">
+ <article class="panel guide-card"><h2>SPF</h2><p>Checks whether a sending server is authorized for the envelope sender's domain. The visible From address may differ.</p></article>
+ <article class="panel guide-card"><h2>DKIM</h2><p>Uses a cryptographic signature to help validate selected message headers and body integrity. A signature's presence alone is not proof it is valid.</p></article>
+ <article class="panel guide-card"><h2>DMARC</h2><p>Requires alignment between the visible From domain and a passing SPF or DKIM identity. Reported pass/fail is context dependent.</p></article>
+ <article class="panel guide-card"><h2>URLs and attachments</h2><p>TrailPhish extracts and defangs links without visiting them. Attachment checks use names, MIME types, limited signatures and decoded-content hashes when available, not malware detonation.</p></article>
+ <article class="panel guide-card"><h2>Reading the risk score</h2><p>Points reflect suspicious attributes, not a calibrated probability. 30–64 is elevated, 65–100 is high. An empty score does not mean a message is safe.</p></article>
+ <article class="panel guide-card"><h2>Trust boundaries</h2><p>Header results can be forged. Confirm which Authentication-Results header was added by your trusted mail gateway. Verify separately with your mail provider, security tools and approved processes.</p></article></div></section>
+ <footer>TrailPhish · Developed by Manveer Kaur Grewal <span>Email security research &amp; analysis</span></footer>
+</main><div id="toast" role="status" hidden></div><script src="analyzer.js"></script><script src="app.js"></script>
+</body></html>

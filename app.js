@@ -31,7 +31,7 @@ const badge=(v)=>`<span class="pill ${cls(v)}">${esc(v==='unknown'?'Unknown':v[0
 const statusLabel=v=>v==='unknown'?'No scored indicator':v==='review'?'Review':v==='high'?'High':'Unknown';
 function selectSource(s){source=s;$$('.source').forEach(b=>b.classList.toggle('active',b.dataset.source===s));$('#pastePane').hidden=s!=='paste';$('#filePane').hidden=s!=='file';$('#error').hidden=true;}
 $$('.source').forEach(b=>b.addEventListener('click',()=>selectSource(b.dataset.source)));
-function page(p){$$('.page').forEach(e=>e.hidden=e.id!==p);$$('.nav').forEach(e=>e.classList.toggle('active',e.dataset.page===p));$('#crumb').textContent=p==='guide'?'Analyst guide':'Investigation'}
+function page(p){$$('.page').forEach(e=>e.hidden=e.id!==p);$$('.nav').forEach(e=>e.classList.toggle('active',e.dataset.page===p));$('#crumb').textContent=({guide:'Analyst guide',workbench:'Investigation',dashboard:'Dashboard',dns:'Domain intelligence',reputation:'Reputation lookup'})[p]||'Workspace'}
 $$('.nav').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
 function showError(s){$('#error').hidden=false;$('#error').textContent=s;}
 function toast(s){$('#toast').textContent=s;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,2800)}
@@ -43,7 +43,7 @@ $('#file').addEventListener('change',e=>{pendingFile=loadFile(e.target.files[0])
 const drop=$('#drop');['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));drop.addEventListener('drop',e=>{pendingFile=loadFile(e.dataTransfer.files[0])});
 function formatSize(n){if(n==null)return 'Unknown';return n<1024?n+' B':n<1024*1024?(n/1024).toFixed(1)+' KB':(n/(1024*1024)).toFixed(1)+' MB'}
 $('#analyze').addEventListener('click',async()=>{const b=$('#analyze');b.disabled=true;b.textContent='Analyzing…';$('#error').hidden=true;
- try{if(source==='file'&&pendingFile)await pendingFile;current=await TrailPhish.analyze(source==='paste'?$('#raw').value:fileText);render();$('#results').scrollIntoView({behavior:'smooth',block:'start'})}
+ try{if(source==='file'&&pendingFile)await pendingFile;current=await TrailPhish.analyze(source==='paste'?$('#raw').value:fileText);render();window.trailPhishSession?.recordCase(current.score);$('#results').scrollIntoView({behavior:'smooth',block:'start'})}
  catch(e){current=null;$('#results').hidden=true;$('#empty').hidden=false;showError(e.message||'Analysis failed.')}
  finally{b.disabled=false;b.innerHTML='Analyze email <span aria-hidden="true">⌕</span>'}});
 function render(){const a=current;$('#results').hidden=false;$('#empty').hidden=true;$('#subject').textContent=a.subject;$('#resultMeta').textContent=a.from+' · '+new Date(a.analyzedAt).toLocaleString();
